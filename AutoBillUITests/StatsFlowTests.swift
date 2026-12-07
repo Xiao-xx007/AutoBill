@@ -38,10 +38,13 @@ final class StatsFlowTests: XCTestCase {
             .withOffset(CGVector(dx: 60, dy: -70)).tap()
         capture("stats-5-donut")
         XCUIDevice.shared.appearance = .dark
+        Thread.sleep(forTimeInterval: 3)
         capture("stats-5-donut-dark")
         XCUIDevice.shared.appearance = .light
-        let selected = app.buttons.matching(NSPredicate(format: "selected == true AND label CONTAINS '笔'"))
-        XCTAssertEqual(selected.count, 1, "点扇区应选中一个分类")
+        // 示例数据里这个位置是「交通」，圆环中间会显示它的名称
+        XCTAssertFalse(app.staticTexts["总支出"].exists, "点扇区应选中一个分类")
+        let transport = app.buttons.matching(NSPredicate(format: "selected == true AND label CONTAINS '交通'"))
+        XCTAssertTrue(transport.firstMatch.exists)
 
         app.swipeUp()
         let food = app.buttons.containing(NSPredicate(format: "label CONTAINS '餐饮'")).firstMatch

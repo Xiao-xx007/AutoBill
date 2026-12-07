@@ -15,7 +15,6 @@ struct CategorySection: View {
 
     @Environment(AppRouter.self) private var router
     @State private var direction = TransactionDirection.expense
-    @State private var selectedAngle: Double?
     @State private var selection: Selection?
 
     var body: some View {
@@ -66,10 +65,17 @@ struct CategorySection: View {
             .accessibilityLabel(name(slice.categoryID))
             .accessibilityValue("¥" + Money.format(cents: slice.cents))
         }
-        .chartAngleSelection(value: $selectedAngle)
-        .onChange(of: selectedAngle) { _, angle in
-            if let angle, let slice = slice(at: angle) {
-                selection = Selection(categoryID: slice.categoryID)
+        // 系统的 chartAngleSelection 在 List 里收不到点击，所以自己按位置换算扇区。
+        .chartOverlay { proxy in
+            GeometryReader { geometry in
+                Rectangle()
+                    .fill(.clear)
+                    .contentShape(Rectangle())
+                    .onTapGesture { location in
+                        if let plotFrame = proxy.plotFrame {
+                            selectSlice(at: location, in: geometry[plotFrame])
+                        }
+                    }
             }
         }
         .overlay {
@@ -143,13 +149,29 @@ struct CategorySection: View {
         selection == Selection(categoryID: total.categoryID)
     }
 
-    private func slice(at angle: Double) -> CategoryTotal? {
+    /// 扇区从正上方开始顺时针排列。点圆环选中，点中间取消。
+    private func selectSlice(at location: CGPoint, in frame: CGRect) {
+        let dx = location.x - frame.midX
+        let dy = location.y - frame.midY
+        let radius = min(frame.width, frame.height) / 2
+        let distance = hypot(dx, dy)
+        guard distance <= radius else { return }
+        guard distance >= radius * 0.55 else {
+            selection = nil
+            return
+        }
+
+        var turn = atan2(dx, -dy) / (2 * .pi)
+        if turn < 0 { turn += 1 }
+        let target = turn * Double(sum)
         var upper = 0.0
         for slice in slices {
             upper += Double(slice.cents)
-            if angle <= upper { return slice }
+            if target <= upper {
+                selection = Selection(categoryID: slice.categoryID)
+                return
+            }
         }
-        return slices.last
     }
 
     private func details(_ selection: Selection) -> [BillTransaction] {
