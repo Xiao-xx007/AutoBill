@@ -71,15 +71,16 @@ struct TrendSection: View {
         .chartXSelection(value: $selectedLabel)
     }
 
+    /// 柱子窄时只标几个刻度，并避开两端，否则文字会被截断。
     private var axisLabels: [String] {
-        let step: Int
+        let shown: [Int]
         switch period {
-        case .day: step = 6
-        case .week: step = 1
-        case .month: step = 7
-        case .year: step = 2
+        case .day: shown = [6, 12, 18]
+        case .week: shown = Array(0..<7)
+        case .month: shown = [4, 9, 14, 19, 24]
+        case .year: shown = [0, 2, 4, 6, 8, 10]
         }
-        return report.buckets.filter { $0.index % step == 0 }.map(\.label)
+        return report.buckets.filter { shown.contains($0.index) }.map(\.label)
     }
 
     private var caption: String {

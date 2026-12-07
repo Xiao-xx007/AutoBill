@@ -29,23 +29,71 @@ final class StatsFlowTests: XCTestCase {
             capture(file)
         }
 
+        // 滚到环形图，点右上方的扇区，应出现明细
+        let chart = app.descendants(matching: .any)["categoryChart"].firstMatch
+        for _ in 0..<5 where !(chart.exists && chart.frame.maxY < app.frame.maxY - 100) {
+            app.swipeUp(velocity: .slow)
+        }
+        chart.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            .withOffset(CGVector(dx: 60, dy: -70)).tap()
+        capture("stats-5-donut")
+        XCUIDevice.shared.appearance = .dark
+        capture("stats-5-donut-dark")
+        XCUIDevice.shared.appearance = .light
+        let selected = app.buttons.matching(NSPredicate(format: "selected == true AND label CONTAINS '笔'"))
+        XCTAssertEqual(selected.count, 1, "点扇区应选中一个分类")
+
         app.swipeUp()
         let food = app.buttons.containing(NSPredicate(format: "label CONTAINS '餐饮'")).firstMatch
         XCTAssertTrue(food.waitForExistence(timeout: 5))
         food.tap()
-        capture("stats-5-category")
+        capture("stats-6-category")
         app.swipeUp()
         XCTAssertTrue(app.staticTexts["餐饮 · 明细"].waitForExistence(timeout: 5))
-        capture("stats-6-details")
+        capture("stats-7-details")
     }
 
     func testDeepLinkOpensPendingTransaction() throws {
         app.launch()
         allowNotificationsIfAsked()
-        app.open(try XCTUnwrap(URL(string: "autobill://pending/00000000-0000-0000-0000-000000000001")))
+        let url = try XCTUnwrap(URL(string: "autobill://pending/00000000-0000-0000-0000-000000000001"))
+        XCUIDevice.shared.system.open(url)
+        let open = springboard.alerts.buttons.matching(NSPredicate(format: "label IN {'Open', '打开'}")).firstMatch
+        if open.waitForExistence(timeout: 5) { open.tap() }
+        assertPendingEditorIsOpen()
+    }
+
+    func testTappingNotificationWhileRunning() {
+        app.launchArguments.append("-sendSampleNotification")
+        app.launch()
+        allowNotificationsIfAsked()
+        tapNotification()
+        assertPendingEditorIsOpen()
+        capture("notification-editor")
+    }
+
+    /// App 已被关闭时点通知：冷启动用的是真实数据库，里面没有示例账目，所以只应停在「待补全」。
+    func testTappingNotificationAfterTermination() {
+        app.launchArguments.append("-sendSampleNotification")
+        app.launch()
+        allowNotificationsIfAsked()
+        app.terminate()
+        tapNotification()
+        XCTAssertTrue(app.navigationBars["待补全"].waitForExistence(timeout: 20))
+    }
+
+    private var springboard: XCUIApplication { XCUIApplication(bundleIdentifier: "com.apple.springboard") }
+
+    private func tapNotification() {
+        let banner = springboard.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS '云朵便利店'")).firstMatch
+        XCTAssertTrue(banner.waitForExistence(timeout: 20))
+        banner.tap()
+    }
+
+    private func assertPendingEditorIsOpen() {
         XCTAssertTrue(app.navigationBars["补全账目"].waitForExistence(timeout: 15))
         XCTAssertEqual(app.textFields["amountField"].value as? String, "12.50")
-        capture("deeplink")
     }
 
     private func openSection(_ name: String) {

@@ -85,6 +85,8 @@ struct CategorySection: View {
             .frame(width: 120)
             .allowsHitTesting(false)
         }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("categoryChart")
     }
 
     private func categoryRow(_ total: CategoryTotal) -> some View {

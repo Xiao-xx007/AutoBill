@@ -20,7 +20,7 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
         _ = try? await center.requestAuthorization(options: [.alert, .sound, .badge])
     }
 
-    func notify(about record: TransactionRecord, isDuplicate: Bool) async {
+    func notify(about record: TransactionRecord, isDuplicate: Bool, delay: TimeInterval = 0) async {
         let content = UNMutableNotificationContent()
         content.title = NotificationManager.title(for: record)
         content.body = isDuplicate ? "这笔已经记过，没有重复添加" : "已存入待补全，点按选择分类"
@@ -29,7 +29,8 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
             content.userInfo = [NotificationManager.linkKey: link.absoluteString]
         }
         // 没有通知权限时发送会失败，但账目已经保存在「待补全」里。
-        let request = UNNotificationRequest(identifier: record.id.uuidString, content: content, trigger: nil)
+        let trigger = delay > 0 ? UNTimeIntervalNotificationTrigger(timeInterval: delay, repeats: false) : nil
+        let request = UNNotificationRequest(identifier: record.id.uuidString, content: content, trigger: trigger)
         try? await center.add(request)
     }
 

@@ -29,6 +29,9 @@ struct RootView: View {
         }
         .task {
             await NotificationManager.shared.requestPermissionIfNeeded()
+            #if DEBUG
+            await SampleData.sendNotificationIfRequested()
+            #endif
         }
     }
 

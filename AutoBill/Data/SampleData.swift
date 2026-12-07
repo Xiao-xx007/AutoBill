@@ -35,13 +35,24 @@ enum SampleData {
             date: today.addingTimeInterval(9 * 3600), amountCents: 15_000, direction: .income,
             counterparty: "虚构公司", channel: .bank, source: .manual, status: .confirmed, categoryID: "income.salary"
         )))
-        context.insert(BillTransaction(record: TransactionRecord(
-            id: UUID(uuidString: pendingID) ?? UUID(),
-            date: today.addingTimeInterval(12 * 3600), amountCents: 1250, direction: .expense,
-            counterparty: "云朵便利店", channel: .wechat, source: .screenshot, status: .pending
-        )))
+        context.insert(BillTransaction(record: pendingRecord))
         try context.save()
         return container
+    }
+
+    private static var pendingRecord: TransactionRecord {
+        TransactionRecord(
+            id: UUID(uuidString: pendingID) ?? UUID(),
+            date: Calendar.billing.startOfDay(for: Date()).addingTimeInterval(12 * 3600),
+            amountCents: 1250, direction: .expense,
+            counterparty: "云朵便利店", channel: .wechat, source: .screenshot, status: .pending
+        )
+    }
+
+    /// 延迟几秒发出待补全通知，让测试有时间先关闭 App。
+    static func sendNotificationIfRequested() async {
+        guard ProcessInfo.processInfo.arguments.contains("-sendSampleNotification") else { return }
+        await NotificationManager.shared.notify(about: pendingRecord, isDuplicate: false, delay: 8)
     }
 }
 #endif
