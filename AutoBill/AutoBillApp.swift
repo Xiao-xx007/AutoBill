@@ -5,6 +5,8 @@ import SwiftUI
 struct AutoBillApp: App {
     init() {
         BackupService.removeOldExports()
+        // 必须在启动完成前设置，否则冷启动时收不到通知点击。
+        NotificationManager.shared.activate()
     }
 
     var body: some Scene {

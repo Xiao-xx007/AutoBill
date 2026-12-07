@@ -10,7 +10,7 @@ struct InboxView: View {
     private var pending: [BillTransaction]
     @Query private var categories: [BillCategory]
 
-    @State private var editorTarget: EditorTarget?
+    @Environment(AppRouter.self) private var router
 
     var body: some View {
         NavigationStack {
@@ -21,7 +21,7 @@ struct InboxView: View {
                         category: categories.first { $0.id == transaction.categoryID },
                         showsDate: true
                     ) {
-                        editorTarget = .existing(transaction)
+                        router.editorTarget = .existing(transaction)
                     }
                 }
             }
@@ -30,14 +30,11 @@ struct InboxView: View {
                     ContentUnavailableView(
                         "没有待补全的账目",
                         systemImage: "checkmark.circle",
-                        description: Text("只记了金额、还没选分类的账目会出现在这里")
+                        description: Text("截图识别出的账单会出现在这里")
                     )
                 }
             }
             .navigationTitle("待补全")
-            .sheet(item: $editorTarget) { target in
-                TransactionEditorView(transaction: target.transaction)
-            }
         }
     }
 }

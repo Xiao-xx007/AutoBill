@@ -10,6 +10,7 @@ final class LedgerFlowTests: XCTestCase {
 
     func testAddCompleteAndPersist() {
         app.launch()
+        allowNotificationsIfAsked()
 
         // 记一笔完整的账
         openEditor(amount: "12.50")
@@ -74,12 +75,5 @@ final class LedgerFlowTests: XCTestCase {
 
     private func row(containing text: String) -> XCUIElement {
         app.buttons.containing(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
-    }
-
-    private func capture(_ name: String) {
-        let attachment = XCTAttachment(screenshot: app.screenshot())
-        attachment.name = name
-        attachment.lifetime = .keepAlways
-        add(attachment)
     }
 }

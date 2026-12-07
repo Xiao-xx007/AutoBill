@@ -7,7 +7,7 @@ struct LedgerView: View {
     private var transactions: [BillTransaction]
     @Query private var categories: [BillCategory]
 
-    @State private var editorTarget: EditorTarget?
+    @Environment(AppRouter.self) private var router
 
     var body: some View {
         NavigationStack {
@@ -19,7 +19,7 @@ struct LedgerView: View {
                                 transaction: transaction,
                                 category: category(for: transaction)
                             ) {
-                                editorTarget = .existing(transaction)
+                                router.editorTarget = .existing(transaction)
                             }
                         }
                     } header: {
@@ -40,20 +40,17 @@ struct LedgerView: View {
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     Button {
-                        editorTarget = .new
+                        router.editorTarget = .new
                     } label: {
                         Label("记一笔", systemImage: "plus")
                     }
                 }
             }
-            .sheet(item: $editorTarget) { target in
-                TransactionEditorView(transaction: target.transaction)
-            }
         }
     }
 
     private var groups: [DayGroup<BillTransaction>] {
-        DayGrouping.group(transactions, calendar: .current) { $0.date }
+        DayGrouping.group(transactions, calendar: .billing) { $0.date }
     }
 
     private func category(for transaction: BillTransaction) -> BillCategory? {

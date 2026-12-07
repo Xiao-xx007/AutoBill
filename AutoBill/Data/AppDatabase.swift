@@ -4,7 +4,12 @@ import SwiftData
 
 enum AppDatabase {
     /// 整个进程共用一个容器。打开失败时保留错误交给界面显示，绝不自动删库重建。
-    static let shared: Result<ModelContainer, Error> = Result { try open(inMemory: false) }
+    static let shared: Result<ModelContainer, Error> = Result {
+        #if DEBUG
+        if SampleData.isRequested { return try SampleData.makeContainer() }
+        #endif
+        return try open(inMemory: false)
+    }
 
     static func open(inMemory: Bool) throws -> ModelContainer {
         let configuration = ModelConfiguration(isStoredInMemoryOnly: inMemory)

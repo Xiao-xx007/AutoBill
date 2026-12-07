@@ -60,8 +60,7 @@ struct SettingsView: View {
             if notificationStatus == .notDetermined {
                 Button("开启通知") {
                     Task {
-                        _ = try? await UNUserNotificationCenter.current()
-                            .requestAuthorization(options: [.alert, .sound, .badge])
+                        await NotificationManager.shared.requestPermissionIfNeeded()
                         await refreshNotificationStatus()
                     }
                 }

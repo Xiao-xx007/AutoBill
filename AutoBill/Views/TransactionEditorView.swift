@@ -152,6 +152,13 @@ struct TransactionEditorView: View {
             if let orderNo = draft.orderNo, !orderNo.isEmpty {
                 LabeledContent("订单号", value: orderNo)
             }
+            if let rawText = draft.rawText, !rawText.isEmpty {
+                DisclosureGroup("识别原文") {
+                    Text(rawText)
+                        .font(.caption)
+                        .textSelection(.enabled)
+                }
+            }
         }
     }
 
@@ -220,6 +227,8 @@ struct TransactionEditorView: View {
     private func finish() {
         do {
             try context.saveOrRollback()
+            // 已经处理过，通知中心里的提醒就不用留着了。
+            NotificationManager.shared.removeDelivered(id: draft.id)
             dismiss()
         } catch {
             errorMessage = error.localizedDescription

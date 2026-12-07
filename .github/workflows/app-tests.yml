@@ -20,18 +20,33 @@ jobs:
       - name: Generate project
         run: xcodegen generate
 
-      - name: Test on simulator
+      - name: Test on iPhone simulator
         run: |
           xcodebuild test \
             -project AutoBill.xcodeproj \
             -scheme AutoBill \
             -destination 'platform=iOS Simulator,name=iPhone 16,OS=18.5' \
             -derivedDataPath build \
-            -resultBundlePath TestResults.xcresult
+            -resultBundlePath iPhone.xcresult
+
+      - name: Test on iPad simulator
+        run: |
+          xcodebuild test \
+            -project AutoBill.xcodeproj \
+            -scheme AutoBill \
+            -destination 'platform=iOS Simulator,name=iPad Pro 11-inch (M4),OS=18.5' \
+            -derivedDataPath build \
+            -only-testing:AutoBillUITests/StatsFlowTests \
+            -resultBundlePath iPad.xcresult
 
       - name: Export screenshots
         if: always()
-        run: xcrun xcresulttool export attachments --path TestResults.xcresult --output-path screenshots
+        run: |
+          for device in iPhone iPad; do
+            if [ -d "$device.xcresult" ]; then
+              xcrun xcresulttool export attachments --path "$device.xcresult" --output-path "screenshots/$device"
+            fi
+          done
 
       - uses: actions/upload-artifact@v6
         if: always()
