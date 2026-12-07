@@ -1,0 +1,18 @@
+name: core-tests
+
+on:
+  push:
+    branches: ["**"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    container: swift:6.0-jammy # 官方镜像，自带 Swift 工具链
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - name: swift test
+        run: swift test --package-path Packages/AutoBillCore
