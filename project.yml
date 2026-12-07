@@ -54,7 +54,7 @@ targets:
 
   # 以下两个只在 app-tests 工作流里用，不会打进 ipa。
   AutoBillTests:
-    type: bundle.unit-testing
+    type: bundle.unit-test
     platform: iOS
     sources:
       - AutoBillTests
