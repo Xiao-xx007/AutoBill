@@ -2,6 +2,18 @@ import Foundation
 
 /// 金额处理。全程使用整数「分」，不经过浮点数。
 public enum Money {
+    /// 单笔上限 100 亿元，既能拦住误输入，也保证求和不会溢出。
+    public static let maxTransactionCents = 1_000_000_000_000
+
+    public static func isValidTransactionAmount(_ cents: Int) -> Bool {
+        cents > 0 && cents <= maxTransactionCents
+    }
+
+    /// 不带千分位的文本，用于输入框和 CSV，例如 123456 -> "1234.56"。
+    public static func plain(cents: Int) -> String {
+        format(cents: cents).replacingOccurrences(of: ",", with: "")
+    }
+
     /// 把金额文本解析为分，例如 "¥1,234.5" -> 123450、"-12.30" -> -1230。
     /// 格式不合法（多于两位小数、千分位错误、溢出等）时返回 nil。
     public static func parseCents(_ text: String) -> Int? {

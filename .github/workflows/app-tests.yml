@@ -1,0 +1,41 @@
+name: app-tests
+
+# 在模拟器上真正运行 App。只手动触发，节省 macOS 额度。
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate project
+        run: xcodegen generate
+
+      - name: Test on simulator
+        run: |
+          xcodebuild test \
+            -project AutoBill.xcodeproj \
+            -scheme AutoBill \
+            -destination 'platform=iOS Simulator,name=iPhone 16,OS=18.5' \
+            -derivedDataPath build \
+            -resultBundlePath TestResults.xcresult
+
+      - name: Export screenshots
+        if: always()
+        run: xcrun xcresulttool export attachments --path TestResults.xcresult --output-path screenshots
+
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: screenshots
+          path: screenshots
+          retention-days: 7

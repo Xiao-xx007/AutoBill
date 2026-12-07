@@ -9,8 +9,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "0.1.0"
-    CURRENT_PROJECT_VERSION: "1"
+    MARKETING_VERSION: "0.2.0"
+    CURRENT_PROJECT_VERSION: "2"
 
 packages:
   AutoBillCore:
@@ -47,4 +47,30 @@ targets:
           - UIInterfaceOrientationPortraitUpsideDown
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
-    scheme: {}
+    scheme:
+      testTargets:
+        - AutoBillTests
+        - AutoBillUITests
+
+  # 以下两个只在 app-tests 工作流里用，不会打进 ipa。
+  AutoBillTests:
+    type: bundle.unit-testing
+    platform: iOS
+    sources:
+      - AutoBillTests
+    dependencies:
+      - target: AutoBill
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+
+  AutoBillUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - AutoBillUITests
+    dependencies:
+      - target: AutoBill
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
